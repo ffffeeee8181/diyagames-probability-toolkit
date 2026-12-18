@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0f3d2e">
+  <title>DiyaGames 18+ Rules &amp; Probability Calculator (v1.0.0)</title>
+  <meta name="description" content="Offline-ready 18+ educational probability and game rules calculator: European vs American Roulette odds, 216 three-dice combinations, Blackjack Soft 17 & Split Ace-Ten checker, and Crash multiplier math.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
+  <style>
+    :root {
+      --bg: #f6f8f7;
+      --card: #ffffff;
+      --brand: #0f3d2e;
+      --accent: #0f5c43;
+      --accent-soft: #ecfdf5;
+      --ink: #17211d;
+      --muted: #4b5d56;
+      --line: #d6e0dc;
+      --warn-bg: #fffbeb;
+      --warn-bd: #f59e0b;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.6;
+      font-variant-numeric: tabular-nums;
+    }
+    header {
+      background: var(--brand);
+      color: #fff;
+      padding: 18px 20px;
+      border-bottom: 3px solid #09291e;
+    }
+    .wrap { max-width: 960px; margin: 0 auto; }
+    .head-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand h1 { margin: 0; font-size: 21px; line-height: 1.25; }
+    .brand small { display: block; font-size: 12.5px; color: #c7dfd5; }
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 650;
+      background: rgba(255,255,255,0.14);
+      color: #ecfdf5;
+    }
+    main { padding: 20px; }
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .tab-btn {
+      appearance: none;
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--ink);
+      padding: 10px 15px;
+      border-radius: 10px;
+      font: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn:hover { border-color: var(--accent); }
+    .tab-btn[aria-selected="true"] {
+      background: var(--brand);
+      color: #fff;
+      border-color: var(--brand);
+    }
+    .tab-btn:focus-visible, select:focus-visible, input:focus-visible, a:focus-visible {
+      outline: 3px solid #10b981;
+      outline-offset: 2px;
+    }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 20px;
+      box-shadow: 0 2px 10px rgba(15, 61, 46, 0.04);
+    }
+    .panel[hidden] { display: none; }
+    .panel h2 { margin: 0 0 8px; font-size: 20px; color: var(--brand); }
+    .panel > p.lead { margin: 0 0 16px; color: var(--muted); font-size: 14.5px; }
+    .controls {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    label.field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    select, input[type="number"], input[type="range"] {
+      font: inherit;
+      font-size: 14.5px;
+      color: var(--ink);
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 10px;
+      margin: 14px 0;
+    }
+    .kpi {
+      background: var(--accent-soft);
+      border: 1px solid #bbf7d0;
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .kpi span { display: block; font-size: 12px; color: #065f46; font-weight: 600; }
+    .kpi strong { display: block; font: 700 22px/1.3 var(--mono); color: var(--brand); margin-top: 2px; }
+    .note-box {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 8px;
+      background: var(--warn-bg);
+      border-left: 4px solid var(--warn-bd);
+      font-size: 13.5px;
+      color: #78350f;
+    }
+    .ref-link {
+      display: inline-block;
+      margin-top: 14px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--accent);
+      text-decoration: none;
+    }
+    .ref-link:hover { text-decoration: underline; }
+    .bar-chart { display: grid; grid-template-columns: repeat(16, minmax(0, 1fr)); gap: 4px; align-items: end; height: 150px; padding: 12px 6px 6px; border: 1px solid var(--line); border-radius: 10px; background: #fafcfb; margin-top: 10px; }
+    .bar-col { display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; gap: 4px; }
+    .bar-fill { width: 100%; border-radius: 4px 4px 0 0; background: #94a3b8; transition: background .15s; }
+    .bar-col.active .bar-fill { background: var(--accent); }
+    .bar-col small { font: 600 11px/1 var(--mono); color: var(--muted); }
+    footer {
+      max-width: 960px;
+      margin: 8px auto 28px;
+      padding: 0 20px;
+      font-size: 12.5px;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    footer a { color: var(--accent); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap head-row">
+      <div class="brand">
+        <img src="icon.svg" width="38" height="38" alt="DiyaGames Calculator Icon">
+        <div>
+          <h1>DiyaGames Rules &amp; Probability Calculator</h1>
+          <small>Offline Open-Source Educational Toolkit · v1.0.0</small>
+        </div>
+      </div>
+      <span class="badge">18+ Educational Reference Only</span>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="tabs" role="tablist" aria-label="Probability Calculators">
+      <button class="tab-btn" role="tab" aria-selected="true" aria-controls="panel-roulette" id="tab-roulette">Roulette Odds</button>
+      <button class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-dice" id="tab-dice">3-Dice (216 Ways)</button>
+      <button class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-blackjack" id="tab-blackjack">Blackjack Soft 17 &amp; Split</button>
+      <button class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-crash" id="tab-crash">Crash Multiplier Math</button>
+    </div>
+
+    <!-- 1. Roulette Odds -->
+    <section class="panel" id="panel-roulette" role="tabpanel" aria-labelledby="tab-roulette">
+      <h2>European vs. American Roulette Odds Calculator</h2>
+      <p class="lead">Compare pocket geometry (37 vs. 38 pockets) and verify why an added double-zero pocket nearly doubles mathematical house edge.</p>
+      <div class="controls">
+        <label class="field">Wheel Variant
+          <select id="rWheel">
+            <option value="37">European Single-Zero (37 pockets: 0)</option>
+            <option value="38">American Double-Zero (38 pockets: 0, 00)</option>
+          </select>
+        </label>
+        <label class="field">Selection Coverage
+          <select id="rBet">
+            <option value="18|1">Red / Black / Even / Odd (18 numbers, pays 1:1)</option>
+            <option value="12|2">Dozen / Column (12 numbers, pays 2:1)</option>
+            <option value="6|5">Six Line (6 numbers, pays 5:1)</option>
+            <option value="4|8">Corner (4 numbers, pays 8:1)</option>
+            <option value="2|17">Split (2 numbers, pays 17:1)</option>
+            <option value="1|35">Straight-Up (1 number, pays 35:1)</option>
+          </select>
+        </label>
+      </div>
+      <div class="kpi-grid" aria-live="polite">
+        <div class="kpi"><span>Win Probability</span><strong id="rProb">—</strong></div>
+        <div class="kpi"><span>True Odds Against</span><strong id="rOdds">—</strong></div>
+        <div class="kpi"><span>Published Payout</span><strong id="rPay">—</strong></div>
+        <div class="kpi"><span>Mathematical House Edge</span><strong id="rEdge">—</strong></div>
+      </div>
+      <div class="note-box"><strong>Independent Trial Check:</strong> A wheel retains zero memory. Even after 10 Red outcomes in a row, the next spin probability remains strictly <span id="rNextInline">18/37 (48.65%)</span>.</div>
+      <a class="ref-link" href="https://diyagames.com/roulette/" target="_blank" rel="noopener">Read Full Roulette Rules Guide on DiyaGames &rarr;</a>
+    </section>
+
+    <!-- 2. 3-Dice 216 Combinatorics -->
+    <section class="panel" id="panel-dice" role="tabpanel" aria-labelledby="tab-dice" hidden>
+      <h2>Three-Dice Sum &amp; 216-Outcome Arithmetic Counter</h2>
+      <p class="lead">Inspect all 216 (6 &times; 6 &times; 6) equally likely distinguishable face combinations across totals 3 to 18.</p>
+      <div class="controls">
+        <label class="field">Target Three-Dice Total (<span id="dTotVal">10</span>)
+          <input id="dTotal" type="range" min="3" max="18" value="10">
+        </label>
+      </div>
+      <div class="kpi-grid" aria-live="polite">
+        <div class="kpi"><span>Selected Total</span><strong id="dSel">10</strong></div>
+        <div class="kpi"><span>Combinations (of 216)</span><strong id="dCount">27</strong></div>
+        <div class="kpi"><span>Exact Probability</span><strong id="dPct">12.50%</strong></div>
+        <div class="kpi"><span>Sample Arrangements</span><strong id="dSample" style="font-size:15px">—</strong></div>
+      </div>
+      <div class="bar-chart" id="dChart" aria-label="Distribution of 216 three-dice totals from 3 to 18"></div>
+      <div class="note-box"><strong>Arithmetic != Paytable:</strong> Higher combination counts near totals 10 and 11 reflect addition symmetry, never a payout promise or forecast. Keep symbol-dice formats separate.</div>
+      <a class="ref-link" href="https://diyagames.com/dice-probability-guide/" target="_blank" rel="noopener">Read Dice Probability Reference on DiyaGames &rarr;</a>
+    </section>
+
+    <!-- 3. Blackjack Soft 17 & Split Checker -->
+    <section class="panel" id="panel-blackjack" role="tabpanel" aria-labelledby="tab-blackjack" hidden>
+      <h2>Blackjack Soft-17 &amp; Opening Split Checker</h2>
+      <p class="lead">Test how an Ace shifts between 11 and 1 when a third card arrives, and verify identical-value splits (such as K+Q).</p>
+      <div class="controls">
+        <label class="field">Card 1 Rank
+          <select id="bC1"></select>
+        </label>
+        <label class="field">Card 2 Rank
+          <select id="bC2"></select>
+        </label>
+        <label class="field">Optional 3rd Card
+          <select id="bC3"></select>
+        </label>
+      </div>
+      <div class="kpi-grid" aria-live="polite">
+        <div class="kpi"><span>Hand Total &amp; State</span><strong id="bTotal">—</strong></div>
+        <div class="kpi"><span>Initial 2-Card Split?</span><strong id="bSplit">—</strong></div>
+        <div class="kpi"><span>Ace Value Active</span><strong id="bAce">—</strong></div>
+      </div>
+      <div class="note-box" id="bNote">Under standard rules (e.g., MGC 4.9.26), K+Q may split because both count as 10, while A+10 formed <em>after</em> splitting pairs counts as 21 rather than an opening Blackjack.</div>
+      <a class="ref-link" href="https://diyagames.com/blackjack-guide/" target="_blank" rel="noopener">Read Full Blackjack Soft-17 Guide on DiyaGames &rarr;</a>
+    </section>
+
+    <!-- 4. Crash Multiplier Math -->
+    <section class="panel" id="panel-crash" role="tabpanel" aria-labelledby="tab-crash" hidden>
+      <h2>Crash Curve Target Probability Estimator</h2>
+      <p class="lead">Understand inverse-multiplier math: why larger exit targets become rarer regardless of recent low-multiplier rounds.</p>
+      <div class="controls">
+        <label class="field">Target Multiplier (1.05x &ndash; 50x)
+          <input id="cMult" type="number" min="1.05" max="100" step="0.05" value="2.00">
+        </label>
+        <label class="field">Illustrative Edge Assumption
+          <select id="cEdge">
+            <option value="0.01">1% Theoretical Edge (99% RTP model)</option>
+            <option value="0.03">3% Theoretical Edge (97% RTP model)</option>
+            <option value="0.04">4% Theoretical Edge (96% RTP model)</option>
+          </select>
+        </label>
+      </div>
+      <div class="kpi-grid" aria-live="polite">
+        <div class="kpi"><span>Approx. Reach Chance</span><strong id="cChance">—</strong></div>
+        <div class="kpi"><span>Average Rounds Between Hits</span><strong id="cFreq">—</strong></div>
+        <div class="kpi"><span>Miss Probability</span><strong id="cMiss">—</strong></div>
+      </div>
+      <div class="note-box"><strong>Round Independence:</strong> Seeing three 1.10x crashes in a row gives no extra chance of a high multiplier on round four. Never chase losses or rely on streak predictors.</div>
+      <a class="ref-link" href="https://diyagames.com/aviator-crash-math-guide/" target="_blank" rel="noopener">Read Crash Multiplier Math Guide on DiyaGames &rarr;</a>
+    </section>
+  </main>
+
+  <footer>
+    <span>&copy; 2026 DiyaGames Open Educational Toolkit · MIT License</span>
+    <span>Official Reference: <a href="https://diyagames.com/guides/" target="_blank" rel="noopener">diyagames.com/guides/</a> · <a href="https://diyagames.com/app-help/" target="_blank" rel="noopener">App Safety Notice</a></span>
+  </footer>
+
+  <script>
+    // Tabs
+    const tabBtns = [...document.querySelectorAll('.tab-btn')];
+    const panels = [...document.querySelectorAll('.panel')];
+    tabBtns.forEach(btn => {
+      btn.onclick = () => {
+        tabBtns.forEach(b => b.setAttribute('aria-selected', String(b === btn)));
+        const targetId = btn.getAttribute('aria-controls');
+        panels.forEach(p => { p.hidden = p.id !== targetId; });
+      };
+    });
+
+    // 1. Roulette
+    function calcRoulette() {
+      const n = Number(document.getElementById('rWheel').value);
+      const [k, pay] = document.getElementById('rBet').value.split('|').map(Number);
+      const prob = (k / n) * 100;
+      const edge = ((n - k * (pay + 1)) / n) * 100;
+      const against = ((n - k) / k).toFixed(2);
+      document.getElementById('rProb').textContent = `${k}/${n} (${prob.toFixed(2)}%)`;
+      document.getElementById('rOdds').textContent = `${against} : 1`;
+      document.getElementById('rPay').textContent = `${pay} : 1`;
+      document.getElementById('rEdge').textContent = `${edge.toFixed(2)}%`;
+      document.getElementById('rNextInline').textContent = `${k}/${n} (${prob.toFixed(2)}%)`;
+    }
+    document.getElementById('rWheel').onchange = calcRoulette;
+    document.getElementById('rBet').onchange = calcRoulette;
+    calcRoulette();
+
+    // 2. 3-Dice 216
+    const DICE_COUNTS = {
+      3: [1, '1+1+1'], 4: [3, '1+1+2'], 5: [6, '1+1+3; 1+2+2'], 6: [10, '1+2+3; 2+2+2'],
+      7: [15, '1+1+5; 1+2+4'], 8: [21, '1+2+5; 2+3+3'], 9: [25, '1+2+6; 3+3+3'], 10: [27, '1+3+6; 2+3+5'],
+      11: [27, '1+4+6; 3+4+4'], 12: [25, '1+5+6; 4+4+4'], 13: [21, '1+6+6; 3+5+5'], 14: [15, '2+6+6; 4+5+5'],
+      15: [10, '3+6+6; 5+5+5'], 16: [6, '4+6+6; 5+5+6'], 17: [3, '5+6+6'], 18: [1, '6+6+6']
+    };
+    const chart = document.getElementById('dChart');
+    function renderDiceChart(activeTot) {
+      chart.replaceChildren();
+      for (let t = 3; t <= 18; t++) {
+        const [cnt] = DICE_COUNTS[t];
+        const col = document.createElement('div');
+        col.className = 'bar-col' + (t === activeTot ? ' active' : '');
+        const fill = document.createElement('div');
+        fill.className = 'bar-fill';
+        fill.style.height = Math.max(4, Math.round((cnt / 27) * 105)) + 'px';
+        fill.title = `Total ${t}: ${cnt}/216`;
+        const lbl = document.createElement('small');
+        lbl.textContent = String(t);
+        col.append(fill, lbl);
+        chart.append(col);
+      }
+    }
+    function calcDice() {
+      const t = Number(document.getElementById('dTotal').value);
+      const [cnt, ex] = DICE_COUNTS[t];
+      document.getElementById('dTotVal').textContent = String(t);
+      document.getElementById('dSel').textContent = `${t} (of 3–18)`;
+      document.getElementById('dCount').textContent = `${cnt} / 216`;
+      document.getElementById('dPct').textContent = ((cnt / 216) * 100).toFixed(2) + '%';
+      document.getElementById('dSample').textContent = ex;
+      renderDiceChart(t);
+    }
+    document.getElementById('dTotal').oninput = calcDice;
+    calcDice();
+
+    // 3. Blackjack
+    const RANKS = ['A','K','Q','J','10','9','8','7','6','5','4','3','2'];
+    function fillSelect(id, opts, def) {
+      const el = document.getElementById(id);
+      opts.forEach(v => {
+        const o = document.createElement('option');
+        o.value = v; o.textContent = v === '' ? 'None (2 cards only)' : v;
+        if (v === def) o.selected = true;
+        el.append(o);
+      });
+    }
+    fillSelect('bC1', RANKS, 'A');
+    fillSelect('bC2', RANKS, '6');
+    fillSelect('bC3', ['', ...RANKS], '8');
+    function cardVal(r) {
+      if (r === 'A') return 11;
+      if (['K', 'Q', 'J', '10'].includes(r)) return 10;
+      return Number(r);
+    }
+    function calcBlackjack() {
+      const r1 = document.getElementById('bC1').value;
+      const r2 = document.getElementById('bC2').value;
+      const r3 = document.getElementById('bC3').value;
+      const cards = r3 ? [r1, r2, r3] : [r1, r2];
+      let sum = cards.reduce((a, r) => a + cardVal(r), 0);
+      let aces11 = cards.filter(r => r === 'A').length;
+      while (sum > 21 && aces11 > 0) { sum -= 10; aces11 -= 1; }
+      const state = sum > 21 ? 'Bust (>21)' : (aces11 > 0 ? 'Soft' : 'Hard');
+      const v1 = cardVal(r1), v2 = cardVal(r2);
+      const canSplit = v1 === v2;
+      document.getElementById('bTotal').textContent = `${sum} (${state})`;
+      document.getElementById('bSplit').textContent = canSplit ? `Yes (both value ${v1 === 11 ? 'Ace' : v1})` : 'No (different values)';
+      document.getElementById('bAce').textContent = cards.includes('A') ? (aces11 > 0 ? '11 (Soft)' : '1 (Adjusted)') : 'No Ace';
+    }
+    ['bC1', 'bC2', 'bC3'].forEach(id => document.getElementById(id).onchange = calcBlackjack);
+    calcBlackjack();
+
+    // 4. Crash Math
+    function calcCrash() {
+      const m = Math.max(1.01, Number(document.getElementById('cMult').value) || 2.0);
+      const edge = Number(document.getElementById('cEdge').value) || 0.01;
+      const p = Math.min(0.99, Math.max(0.0001, (1 - edge) / m));
+      document.getElementById('cChance').textContent = (p * 100).toFixed(2) + '%';
+      document.getElementById('cFreq').textContent = `~1 in ${(1 / p).toFixed(1)}`;
+      document.getElementById('cMiss').textContent = ((1 - p) * 100).toFixed(2) + '%';
+    }
+    document.getElementById('cMult').oninput = calcCrash;
+    document.getElementById('cEdge').onchange = calcCrash;
+    calcCrash();
+
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+    }
+  </script>
+</body>
+</html>
